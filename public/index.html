@@ -1,0 +1,1326 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TRIX</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #070b0a;
+    color: #edf3ef;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+  button, input {
+    font: inherit;
+  }
+  button {
+    border: 1px solid #44534d;
+    background: #1a2421;
+    color: #edf3ef;
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #26332f; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  input {
+    width: 100%;
+    background: #111816;
+    border: 1px solid #3b4a44;
+    color: white;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .homeCard, .lobbyCard {
+    width: min(560px, 100%);
+    background: rgba(17, 27, 24, .92);
+    border: 1px solid #2d4039;
+    border-radius: 24px;
+    padding: 34px;
+    box-shadow: 0 24px 70px rgba(0,0,0,.45);
+    text-align: center;
+  }
+  .logo {
+    font-size: 42px;
+    letter-spacing: .35em;
+    font-weight: 800;
+  }
+  .subtitle { color: #9fb3aa; margin: 10px 0 28px; }
+  .fieldLabel {
+    display: block;
+    text-align: left;
+    color: #9fb3aa;
+    font-size: 13px;
+    margin: 18px 0 7px;
+  }
+  .primary {
+    background: #e8c476;
+    border-color: #e8c476;
+    color: #17130a;
+    font-weight: 800;
+  }
+  .primary:hover:not(:disabled) { background: #f2d18d; }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  .row input { flex: 1; }
+  .roomCode {
+    font-size: 34px;
+    letter-spacing: .25em;
+    font-weight: 800;
+    color: #e8c476;
+    margin: 8px 0;
+  }
+  .lobbySlot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding: 12px;
+    border: 1px solid #2d4039;
+    border-radius: 14px;
+    margin-top: 10px;
+    background: rgba(255,255,255,.03);
+  }
+  .lobbySlot small {
+    display: block;
+    color: #9fb3aa;
+    letter-spacing: .08em;
+    font-size: 10px;
+    margin-top: 3px;
+  }
+  .lobbySlot .danger { margin-left: auto; }
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #101512;
+    flex: 0 0 auto;
+  }
+  .seat0 { background: #b9d8c8; }
+  .seat1 { background: #f0c9a8; }
+  .seat2 { background: #c9d4f2; }
+  .seat3 { background: #efb7c5; }
+  .avatar.empty { background: #2b3733; color: #8fa59b; }
+  .wide { width: 100%; margin-top: 18px; }
+  .danger { background: #3a1f24; border-color: #71404a; }
+
+  #gameScreen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    height: 58px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border-bottom: 1px solid #1d2925;
+    background: rgba(8, 13, 12, .9);
+  }
+  header .logo { font-size: 20px; }
+  #modePill {
+    border: 1px solid #55451d;
+    background: #211b0e;
+    color: #e8c476;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  #dealLabel { color: #9fb3aa; font-size: 13px; white-space: nowrap; }
+  #roomCodeLabel {
+    color: #9fb3aa;
+    font-size: 13px;
+    white-space: nowrap;
+    margin-left: 8px;
+  }
+
+  #table {
+    position: relative;
+    flex: 1;
+    min-height: 500px;
+    margin: 14px;
+    border-radius: 30px;
+    border: 1px solid #29423a;
+    background: radial-gradient(circle at 50% 42%, #1d3530 0%, #10211d 52%, #0a1714 100%);
+    overflow: hidden;
+    box-shadow: inset 0 0 90px rgba(0,0,0,.45);
+  }
+  .opp {
+    position: absolute;
+    width: 190px;
+    text-align: center;
+    z-index: 2;
+  }
+  .opp.top { top: 14px; left: 50%; transform: translateX(-50%); }
+  .opp.left { left: 14px; top: 50%; transform: translateY(-50%); }
+  .opp.right { right: 14px; top: 50%; transform: translateY(-50%); }
+  .backs {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+  .backs span {
+    width: 22px;
+    height: 54px;
+    margin-left: -9px;
+    border: 1px solid #6f8279;
+    border-radius: 4px;
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,.10) 0 3px, transparent 3px 7px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.10) 0 3px, transparent 3px 7px),
+      #263d46;
+  }
+  .backs span:first-child { margin-left: 0; }
+  .panel {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: rgba(7, 12, 11, .78);
+    border: 1px solid #33473f;
+    border-radius: 13px;
+    padding: 7px 10px;
+    text-align: left;
+  }
+  .panel.turn { border-color: #e8c476; box-shadow: 0 0 0 1px #e8c476; }
+  .panel .avatar { width: 32px; height: 32px; font-size: 14px; }
+  .pinfo b { display: block; font-size: 14px; }
+  .pinfo small { display: block; color: #9fb3aa; margin-top: 2px; }
+  .x2 {
+    background: #e8c476;
+    color: #17130a;
+    border-radius: 6px;
+    padding: 1px 5px;
+    font-size: 11px;
+    margin-left: 5px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.on { background: #69d68a; }
+  .dot.off { background: #777; }
+  .count {
+    display: block;
+    color: #91a79d;
+    font-size: 10px;
+    letter-spacing: .18em;
+    margin-top: 6px;
+  }
+
+  #centerArea {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    transform: translate(-50%, -50%);
+    width: 390px;
+    height: 330px;
+    border: 1px dashed rgba(232, 196, 118, .35);
+    border-radius: 26px;
+  }
+  #centerArea.dropReady {
+    border-color: #e8c476;
+    background: rgba(232, 196, 118, .08);
+    box-shadow: inset 0 0 35px rgba(232, 196, 118, .10), 0 0 24px rgba(232, 196, 118, .12);
+  }
+  #leadLabel {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #d8c58f;
+    font-size: 11px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+  }
+  #trickCards {
+    position: absolute;
+    inset: 0;
+  }
+  .centerCard {
+    position: absolute;
+    width: 78px;
+    height: 112px;
+    z-index: 2;
+    transition: filter .18s ease, opacity .18s ease;
+  }
+  .centerCard.pos0 { left: 50%; bottom: 44px; transform: translateX(-50%) rotate(-2deg); }
+  .centerCard.pos1 { left: 70px; top: 50%; transform: translate(-50%, -50%) rotate(-7deg); }
+  .centerCard.pos2 { left: 50%; top: 48px; transform: translateX(-50%) rotate(2deg); }
+  .centerCard.pos3 { right: 70px; top: 50%; transform: translate(50%, -50%) rotate(7deg); }
+  .centerCard.entering {
+    z-index: 5;
+  }
+  #winnerBadge {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #e8c476;
+    color: #17130a;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    z-index: 3;
+  }
+
+  .card {
+    position: relative;
+    width: 92px;
+    height: 132px;
+    flex: 0 0 auto;
+    background: #f8f3e8;
+    color: #151515;
+    border: 1px solid #c9c0aa;
+    border-radius: 10px;
+    box-shadow: 0 9px 18px rgba(0,0,0,.35);
+    user-select: none;
+    transition: transform .16s ease, box-shadow .16s ease, opacity .16s ease;
+  }
+  .card.red { color: #b51f2d; }
+  .card.playable { cursor: grab; }
+  .card.playable:active { cursor: grabbing; }
+  .card.playable:hover { transform: translateY(-10px); }
+  .card.dragging {
+    opacity: .38;
+    transform: translateY(-18px) scale(.96);
+    box-shadow: 0 18px 28px rgba(0,0,0,.42);
+  }
+  .card.selected {
+    transform: translateY(-16px);
+    box-shadow: 0 0 0 3px #e8c476, 0 16px 26px rgba(0,0,0,.45);
+  }
+  .card.invalid { opacity: .42; filter: grayscale(.7); cursor: not-allowed; }
+  .bigSuit {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 46px;
+    line-height: 1;
+  }
+  .corner {
+    position: absolute;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.05;
+    text-align: center;
+  }
+  .corner.tl { left: 7px; top: 6px; }
+  .corner.br { right: 7px; bottom: 6px; transform: rotate(180deg); }
+
+  #bottomBar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 0 18px;
+  }
+  #myPanelWrap { justify-self: start; }
+  #statusText {
+    color: #d8c58f;
+    background: rgba(7,12,11,.72);
+    border: 1px solid #33473f;
+    border-radius: 999px;
+    padding: 9px 14px;
+    font-size: 13px;
+    text-align: center;
+  }
+  #myCount {
+    justify-self: end;
+    color: #9fb3aa;
+    font-size: 13px;
+  }
+  #myHand {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 10px 18px;
+    min-height: 164px;
+    overflow-x: auto;
+  }
+  #playBtn { margin: 4px auto 0; }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(2, 6, 5, .58);
+    backdrop-filter: blur(2px);
+  }
+  .modal {
+    width: min(430px, 100%);
+    background: rgba(10, 18, 16, .96);
+    border: 1px solid #3a5148;
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 22px 60px rgba(0,0,0,.5);
+  }
+  .modal h2 { margin: 0 0 8px; font-size: 21px; }
+  .modal p { color: #9fb3aa; }
+  .modeBtn {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    margin-top: 9px;
+    padding: 13px 15px;
+  }
+  .modeBtn small { color: #9fb3aa; text-align: right; }
+  .hint { font-size: 12px; }
+  .scoreRow {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid #26352f;
+  }
+  .scoreRow:last-child { border-bottom: 0; }
+  .scoreRow .detail { color: #9fb3aa; font-size: 12px; text-align: right; }
+
+  #infoPanel {
+    position: fixed;
+    top: 68px;
+    right: 12px;
+    width: min(340px, calc(100vw - 24px));
+    max-height: calc(100vh - 84px);
+    overflow: auto;
+    z-index: 20;
+    background: rgba(8, 14, 12, .97);
+    border: 1px solid #33473f;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 22px 60px rgba(0,0,0,.5);
+  }
+  #infoPanel h3 { margin: 14px 0 8px; }
+  #infoPanel h3:first-child { margin-top: 0; }
+  #toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translate(-50%, -80px);
+    z-index: 50;
+    background: #3a1f24;
+    border: 1px solid #8a5560;
+    color: white;
+    border-radius: 999px;
+    padding: 10px 16px;
+    transition: transform .2s ease;
+    max-width: calc(100vw - 24px);
+    text-align: center;
+  }
+  #toast.show { transform: translate(-50%, 0); }
+
+  .scoreModal { width: min(860px, 100%); max-height: calc(100vh - 40px); overflow-y: auto; }
+  .scoreGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .playerScoreCard {
+    min-height: 150px;
+    padding: 12px;
+    border: 1px solid #33473f;
+    border-radius: 14px;
+    background: rgba(255,255,255,.025);
+  }
+  .playerScoreCard.me { border-color: #e8c476; }
+  .scorePlayerName {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 9px;
+    font-size: 14px;
+  }
+  .scoreCards {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .scoreCard {
+    position: relative;
+    width: 38px;
+    height: 54px;
+    border-radius: 6px;
+    background: #f8f3e8;
+    color: #171717;
+    border: 1px solid #c9c0aa;
+    box-shadow: 0 5px 10px rgba(0,0,0,.25);
+  }
+  .scoreCard.red { color: #b51f2d; }
+  .scoreCard .corner { font-size: 9px; }
+  .scoreCard .bigSuit { font-size: 21px; }
+  .scoreCategory {
+    display: inline-block;
+    margin: 8px 4px 3px 0;
+    color: #d8c58f;
+    font-size: 11px;
+  }
+  .scoreEquation {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid #26352f;
+    color: #c9d7d1;
+    font-size: 12px;
+  }
+  .scoreEquation b { color: #e8c476; }
+  .scoreGroup { margin-top: 8px; }
+  .scoreGroupTitle { color: #d8c58f; font-size: 11px; }
+  .scoreGroup .scoreEquation { margin-top: 4px; padding-top: 0; border-top: 0; }
+  .scoreTotal { margin-top: 8px; padding-top: 8px; border-top: 1px solid #26352f; }
+  @media (max-width: 760px) { .scoreGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  @media (max-width: 760px) {
+    header { padding: 0 10px; }
+    #dealLabel { display: none; }
+    #table { margin: 8px; min-height: 390px; }
+    .opp { width: 125px; }
+    .opp.left { left: 5px; }
+    .opp.right { right: 5px; }
+    .backs span { width: 15px; height: 42px; margin-left: -7px; }
+    #centerArea { width: 270px; height: 275px; }
+    .centerCard { width: 68px; height: 98px; }
+    .card { width: 64px; height: 94px; }
+    .bigSuit { font-size: 34px; }
+    #bottomBar { grid-template-columns: 1fr; justify-items: center; }
+    #myPanelWrap, #myCount { justify-self: center; }
+    #myHand { justify-content: flex-start; padding-bottom: 12px; }
+  }
+  .nextRoundBtn { width: 100%; margin-top: 16px; }
+
+  #lastTrickPanel {
+    position: fixed;
+    left: 50%;
+    bottom: 128px;
+    transform: translateX(-50%) translateY(20px);
+    width: min(560px, calc(100vw - 24px));
+    z-index: 25;
+    padding: 14px;
+    border: 1px solid #3a5148;
+    border-radius: 16px;
+    background: rgba(8,14,12,.97);
+    box-shadow: 0 18px 50px rgba(0,0,0,.45);
+  }
+  #lastTrickPanel[hidden] { display: none; }
+  .lastTrickHeader { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .lastTrickCards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  .lastTrickPlay { text-align:center; color:#b8c8c1; font-size:11px; }
+  .lastTrickPlay .scoreCard { margin:0 auto 6px; }
+  .lastTrickResult { grid-column:1 / -1; padding-top:8px; text-align:center; color:#e8c476; font-size:12px; }
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<section id="homeScreen" class="screen">
+  <div class="homeCard">
+    <div class="logo">TRIX</div>
+    <p class="subtitle">A strategic trick-taking card game for 4 players. Finish with the lowest score.</p>
+    <label class="fieldLabel" for="playerName">Username</label>
+    <input id="playerName" maxlength="16" placeholder="Enter your name">
+    <button id="hostBtn" class="primary wide">HOST A ROOM</button>
+    <label class="fieldLabel" for="joinCode">Room code</label>
+    <div class="row">
+      <input id="joinCode" maxlength="8" placeholder="CODE">
+      <button id="joinBtn">JOIN A ROOM</button>
+    </div>
+  </div>
+</section>
+
+<section id="lobbyScreen" class="screen" hidden>
+  <div class="lobbyCard">
+    <div class="logo" style="font-size:28px;">TRIX</div>
+    <p class="subtitle">Share this room code with your friends</p>
+    <div id="lobbyCode" class="roomCode">----</div>
+    <button id="copyBtn">Copy room link</button>
+    <div id="lobbyPlayers"></div>
+    <button id="startBtn" class="primary wide" disabled>Start game</button>
+    <button id="leaveLobbyBtn" class="wide">Leave room</button>
+  </div>
+</section>
+
+<main id="gameScreen" hidden>
+  <header>
+    <div class="logo">TRIX</div>
+    <div id="dealLabel">Deal -</div>
+    <div id="modePill">Contract pending</div>
+    <div id="roomCodeLabel">code=----</div>
+    <div>
+      <button id="lastTrickBtn">Last trick</button>
+      <button id="infoBtn">Info &amp; history</button>
+      <button id="exitBtn">Exit</button>
+    </div>
+  </header>
+
+  <div id="table">
+    <div id="topPlayer" class="opp top"></div>
+    <div id="leftPlayer" class="opp left"></div>
+    <div id="rightPlayer" class="opp right"></div>
+
+    <div id="centerArea">
+      <div id="leadLabel"></div>
+      <div id="trickCards"></div>
+      <div id="winnerBadge" style="display:none;"></div>
+    </div>
+
+    <div id="modeBox" class="overlay" hidden>
+      <div class="modal">
+        <h2>Choose the contract</h2>
+        <p id="modeWaiting">Waiting...</p>
+        <div id="modeButtons">
+          <button class="modeBtn" data-mode="DIAMONDS"><span>&#9830; Diamonds</span><small>+10 each</small></button>
+          <button class="modeBtn" data-mode="KING_OF_HEARTS"><span>King of Hearts</span><small>+75</small></button>
+          <button class="modeBtn" data-mode="QUEENS"><span>Queens</span><small>+25 each</small></button>
+          <button class="modeBtn" data-mode="FINAL"><span>Final</span><small>+100</small></button>
+          <button class="modeBtn" data-mode="GENERAL"><span>General</span><small>All points</small></button>
+        </div>
+        <p class="hint">The selector gets x2 points on this deal.</p>
+      </div>
+    </div>
+
+    <div id="endBox" class="overlay" hidden>
+      <div class="modal scoreModal">
+        <h2 id="endTitle">Deal scoring</h2>
+        <div id="endBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bottomBar">
+    <div id="myPanelWrap"></div>
+    <div>
+      <div id="statusText">Waiting...</div>
+      <button id="playBtn" class="primary" hidden>Play selected card</button>
+    </div>
+    <div id="myCount"></div>
+  </div>
+  <div id="myHand"></div>
+
+  <div id="lastTrickPanel" hidden>
+    <div class="lastTrickHeader">
+      <b>Last trick</b>
+      <button id="closeLastTrick">Close</button>
+    </div>
+    <div id="lastTrickCards" class="lastTrickCards"></div>
+  </div>
+</main>
+
+<aside id="infoPanel" hidden>
+  <button id="closeInfo">Close</button>
+  <div id="infoBody"></div>
+</aside>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  const store = window.sessionStorage;
+
+  function byId(id) { return document.getElementById(id); }
+
+  const homeScreen = byId('homeScreen');
+  const lobbyScreen = byId('lobbyScreen');
+  const gameScreen = byId('gameScreen');
+  const playerName = byId('playerName');
+  const joinCode = byId('joinCode');
+  const hostBtn = byId('hostBtn');
+  const joinBtn = byId('joinBtn');
+  const lobbyCode = byId('lobbyCode');
+  const copyBtn = byId('copyBtn');
+  const lobbyPlayers = byId('lobbyPlayers');
+  const startBtn = byId('startBtn');
+  const leaveLobbyBtn = byId('leaveLobbyBtn');
+  const dealLabel = byId('dealLabel');
+  const modePill = byId('modePill');
+  const infoBtn = byId('infoBtn');
+  const exitBtn = byId('exitBtn');
+  const topPlayer = byId('topPlayer');
+  const leftPlayer = byId('leftPlayer');
+  const rightPlayer = byId('rightPlayer');
+  const centerArea = byId('centerArea');
+  const leadLabel = byId('leadLabel');
+  const trickCards = byId('trickCards');
+  const winnerBadge = byId('winnerBadge');
+  const modeBox = byId('modeBox');
+  const modeWaiting = byId('modeWaiting');
+  const modeButtons = byId('modeButtons');
+  const endBox = byId('endBox');
+  const endTitle = byId('endTitle');
+  const endBody = byId('endBody');
+  const myPanelWrap = byId('myPanelWrap');
+  const statusText = byId('statusText');
+  const playBtn = byId('playBtn');
+  const myCount = byId('myCount');
+  const myHand = byId('myHand');
+  const infoPanel = byId('infoPanel');
+  const infoBody = byId('infoBody');
+  const closeInfo = byId('closeInfo');
+  const toastEl = byId('toast');
+  const lastTrickBtn = byId('lastTrickBtn');
+  const lastTrickPanel = byId('lastTrickPanel');
+  const closeLastTrick = byId('closeLastTrick');
+  const lastTrickCards = byId('lastTrickCards');
+  const roomCodeLabel = byId('roomCodeLabel');
+
+  const SYM = { C: '\u2663', D: '\u2666', H: '\u2665', S: '\u2660' };
+  const RANKS = ['7','8','9','J','Q','R','10','1'];
+  const SUIT_ORDER = { S: 0, H: 1, D: 2, C: 3 };
+
+  let state = null;
+  let selected = null;
+  let valid = new Set();
+  let toastTimer = null;
+  let previousTrickKey = '';
+  let pendingFly = null;
+  let collectTimer = null;
+
+  function ensureId() {
+    let id = store.getItem('trix-id');
+    if (!id) {
+      id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      store.setItem('trix-id', id);
+    }
+    return id;
+  }
+
+  const clientId = ensureId();
+  playerName.value = store.getItem('trix-name') || '';
+
+  function toast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, 2600);
+  }
+
+  function esc(s) {
+    return String(s || '').replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+
+  function suitName(suit) {
+    return { C: 'Clubs', D: 'Diamonds', H: 'Hearts', S: 'Spades' }[suit] || suit || '';
+  }
+
+  function modeName(mode) {
+    return {
+      DIAMONDS: 'Diamonds',
+      KING_OF_HEARTS: 'King of Hearts',
+      QUEENS: 'Queens',
+      FINAL: 'Final',
+      GENERAL: 'General'
+    }[mode] || mode || '';
+  }
+
+  function suitColor(card) {
+    return card.suit === 'H' || card.suit === 'D' ? 'red' : 'black';
+  }
+
+  function cardHTML(card) {
+    const s = SYM[card.suit];
+    return '<span class="corner tl">' + card.rank + '<br>' + s + '</span>' +
+      '<span class="bigSuit">' + s + '</span>' +
+      '<span class="corner br">' + card.rank + '<br>' + s + '</span>';
+  }
+
+  function scoreCardHTML(card) {
+    return '<div class="scoreCard ' + suitColor(card) + '" title="' + esc(cardText(card)) + '">' + cardHTML(card) + '</div>';
+  }
+
+  function scoreGroupHTML(label, cards, rate, countBased) {
+    if (!cards || !cards.length) return '';
+    const equation = countBased
+      ? rate + ' x ' + cards.length + ' = ' + (rate * cards.length) + ' pts'
+      : rate + ' pts';
+    return '<div class="scoreGroup"><div class="scoreGroupTitle">' + label + ' · ' + cards.length +
+      ' card' + (cards.length === 1 ? '' : 's') + '</div><div class="scoreCards">' +
+      cards.map(scoreCardHTML).join('') + '</div><div class="scoreEquation">' + equation + '</div></div>';
+  }
+
+  function renderLastTrick() {
+    const trick = state && state.lastTrick;
+    if (!trick || !trick.plays || !trick.plays.length) {
+      lastTrickCards.innerHTML = '<p class="hint">No completed trick yet.</p>';
+      return;
+    }
+
+    lastTrickCards.innerHTML = trick.plays.map(function (play) {
+      return '<div class="lastTrickPlay"><div class="scoreCard ' + suitColor(play.card) + '" title="' +
+        esc(cardText(play.card)) + '">' + cardHTML(play.card) + '</div><b>' +
+        esc(nameOf(play.playerId)) + '</b><br>' + esc(cardText(play.card)) + '</div>';
+    }).join('') + '<div class="lastTrickResult">' + esc(nameOf(trick.winnerId)) + ' won this trick</div>';
+  }
+
+  function cardText(card) {
+    return card.rank + SYM[card.suit];
+  }
+
+  function mePlayer() {
+    if (!state) return null;
+    return state.players.find(function (p) { return p.clientId === state.you; }) || null;
+  }
+
+  function nameOf(id) {
+    if (!state) return 'Player';
+    const p = state.players.find(function (x) { return x.clientId === id; });
+    return p ? p.name : 'Player';
+  }
+
+  function relSeat(player) {
+    const me = mePlayer();
+    if (!me || !player) return 0;
+    return (player.seat - me.seat + 4) % 4;
+  }
+
+  function byRel(rel) {
+    return state.players.find(function (p) { return relSeat(p) === rel; });
+  }
+
+  function panelHTML(p) {
+    if (!p) return '';
+    const turn = state.turnId === p.clientId ? ' turn' : '';
+    const x2 = state.activeMode && state.selectorId === p.clientId ? '<span class="x2">x2</span>' : '';
+    const initial = esc((p.name || '?').charAt(0).toUpperCase());
+    return '<div class="panel' + turn + '">' +
+      '<span class="avatar seat' + p.seat + '">' + initial + '</span>' +
+      '<span class="pinfo"><b>' + esc(p.name) + x2 + '</b><small>' + p.score + ' pts &middot; ' + p.tricksWon + ' tricks</small></span>' +
+      '<span class="dot ' + (p.connected ? 'on' : 'off') + '"></span>' +
+      '</div>';
+  }
+
+  function oppHTML(p) {
+    if (!p) return '';
+    let backs = '<div class="backs">';
+    for (let i = 0; i < p.cardCount; i++) backs += '<span></span>';
+    backs += '</div>';
+    return backs + panelHTML(p) + '<span class="count">' + p.cardCount + ' CARDS</span>';
+  }
+
+  function renderLobby() {
+    lobbyCode.textContent = 'code=' + state.code;
+    const me = mePlayer();
+    let html = '';
+
+    for (let i = 0; i < 4; i++) {
+      const p = state.players[i];
+      if (p) {
+        html += '<div class="lobbySlot">' +
+          '<span class="avatar seat' + p.seat + '">' + esc((p.name || '?').charAt(0).toUpperCase()) + '</span>' +
+          '<div><b>' + esc(p.name) + '</b><small>' + (p.isHost ? 'HOST' : 'PLAYER ' + (i + 1)) + ' - ' + (p.connected ? 'CONNECTED' : 'DISCONNECTED') + '</small></div>' +
+          (me && me.isHost && p.clientId !== me.clientId ? '<button class="danger" data-kick="' + p.clientId + '">Kick</button>' : '') +
+          '</div>';
+      } else {
+        html += '<div class="lobbySlot"><span class="avatar empty">?</span><div><b>Waiting...</b><small>SLOT ' + (i + 1) + '</small></div></div>';
+      }
+    }
+
+    lobbyPlayers.innerHTML = html;
+    startBtn.disabled = !(me && me.isHost && state.players.length === 4);
+    startBtn.textContent = me && me.isHost
+      ? 'Start game (' + state.players.length + '/4)'
+      : 'Waiting for host...';
+  }
+
+  function winnerPanel(winnerId) {
+    const winner = state.players.find(function (p) { return p.clientId === winnerId; });
+    if (!winner) return null;
+    const rel = relSeat(winner);
+    return rel === 0 ? myPanelWrap : (rel === 1 ? leftPlayer : rel === 2 ? topPlayer : rightPlayer);
+  }
+
+  function animateCardFromSource(cardEl, sourceRect) {
+    if (!sourceRect || typeof cardEl.animate !== 'function') return;
+    const target = cardEl.getBoundingClientRect();
+    const dx = sourceRect.left + sourceRect.width / 2 - (target.left + target.width / 2);
+    const dy = sourceRect.top + sourceRect.height / 2 - (target.top + target.height / 2);
+    const sx = Math.max(.55, Math.min(1.35, sourceRect.width / target.width));
+    cardEl.classList.add('entering');
+    cardEl.animate([
+      { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(' + sx + ')', opacity: .15 },
+      { transform: 'translate(0, 0) scale(1)', opacity: 1 }
+    ], { duration: 480, easing: 'cubic-bezier(.18,.82,.28,1)' }).finished
+      .then(function () { cardEl.classList.remove('entering'); })
+      .catch(function () {});
+  }
+
+  function collectTrick() {
+    if (!state.lastTrick || typeof Element.prototype.animate !== 'function') return;
+    const panel = winnerPanel(state.lastTrick.winnerId);
+    if (!panel) return;
+    const target = panel.getBoundingClientRect();
+    const tx = target.left + target.width / 2;
+    const ty = target.top + target.height / 2;
+
+    trickCards.querySelectorAll('.centerCard').forEach(function (cardEl, index) {
+      const rect = cardEl.getBoundingClientRect();
+      const dx = tx - (rect.left + rect.width / 2);
+      const dy = ty - (rect.top + rect.height / 2);
+      setTimeout(function () {
+        cardEl.animate([
+          { transform: getComputedStyle(cardEl).transform, opacity: 1, filter: 'brightness(1)' },
+          { transform: 'translate(' + dx + 'px, ' + dy + 'px) scale(.14) rotate(' + ((index - 1.5) * 5) + 'deg)', opacity: .12, filter: 'brightness(.7)' }
+        ], { duration: 720, delay: index * 35, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+      }, 820);
+    });
+  }
+
+  function renderCenter() {
+    clearTimeout(collectTimer);
+    const plays = state.currentTrick && state.currentTrick.length
+      ? state.currentTrick
+      : (state.lastTrick && (state.phase === 'trickEnd' || state.phase === 'dealEnd') ? state.lastTrick.plays : []);
+
+    const nextKey = plays.map(function (play) { return play.playerId + ':' + play.card.id; }).join('|');
+    const oldKeys = new Set(previousTrickKey ? previousTrickKey.split('|') : []);
+
+    trickCards.innerHTML = plays.map(function (play) {
+      const owner = state.players.find(function (p) { return p.clientId === play.playerId; });
+      const rel = owner ? relSeat(owner) : 0;
+      const key = play.playerId + ':' + play.card.id;
+      return '<div class="card centerCard pos' + rel + ' ' + suitColor(play.card) + '" data-card-key="' + esc(key) + '">' + cardHTML(play.card) + '</div>';
+    }).join('');
+
+    leadLabel.textContent = state.leadSuit ? suitName(state.leadSuit) + ' led' : '';
+
+    let winnerText = '';
+    if ((state.phase === 'trickEnd' || state.phase === 'dealEnd') && state.lastTrick) {
+      winnerText = nameOf(state.lastTrick.winnerId) + ' wins';
+    }
+    winnerBadge.textContent = winnerText;
+    winnerBadge.style.display = winnerText ? 'block' : 'none';
+
+    plays.forEach(function (play) {
+      const key = play.playerId + ':' + play.card.id;
+      if (oldKeys.has(key)) return;
+      const cardEl = trickCards.querySelector('[data-card-key="' + CSS.escape(key) + '"]');
+      if (!cardEl) return;
+
+      let sourceRect = null;
+      if (pendingFly && pendingFly.cardId === play.card.id) {
+        sourceRect = pendingFly.rect;
+        pendingFly = null;
+      } else {
+        const owner = state.players.find(function (p) { return p.clientId === play.playerId; });
+        if (owner) {
+          const rel = relSeat(owner);
+          const source = rel === 0 ? myPanelWrap : (rel === 1 ? leftPlayer : rel === 2 ? topPlayer : rightPlayer);
+          if (source) sourceRect = source.getBoundingCardRect ? source.getBoundingCardRect() : source.getBoundingClientRect();
+        }
+      }
+      animateCardFromSource(cardEl, sourceRect);
+    });
+
+    previousTrickKey = nextKey;
+
+    if (state.phase === 'trickEnd') collectTimer = setTimeout(collectTrick, 650);
+  }
+
+  function renderStatus() {
+    let text = '';
+    if (state.phase === 'selecting') {
+      text = state.selectorId === state.you
+        ? 'Choose the contract for this deal'
+        : 'Waiting for ' + nameOf(state.selectorId) + ' to choose';
+    } else if (state.phase === 'playing') {
+      if (state.turnId === state.you) {
+        text = state.leadSuit
+          ? 'Your turn - follow ' + suitName(state.leadSuit)
+          : 'Your turn - lead any card';
+      } else {
+        text = 'Waiting for ' + nameOf(state.turnId);
+      }
+    } else if (state.phase === 'trickEnd') {
+      text = nameOf(state.lastTrick ? state.lastTrick.winnerId : '') + ' wins the trick';
+    } else if (state.phase === 'dealEnd') {
+      text = state.lastDeal ? state.lastDeal.reason : 'Deal complete';
+    } else if (state.phase === 'matchEnd') {
+      text = 'Match complete';
+    }
+    statusText.textContent = text;
+  }
+
+  function renderHand(me) {
+    const myTurn = state.phase === 'playing' && state.turnId === state.you;
+    valid = new Set();
+
+    if (myTurn) {
+      const mustFollow = state.leadSuit && state.myHand.some(function (c) { return c.suit === state.leadSuit; });
+      state.myHand.forEach(function (c) {
+        if (!mustFollow || c.suit === state.leadSuit) valid.add(c.id);
+      });
+    }
+
+    if (selected && !valid.has(selected)) selected = null;
+
+    const sorted = state.myHand.slice().sort(function (a, b) {
+      return SUIT_ORDER[a.suit] - SUIT_ORDER[b.suit] || RANKS.indexOf(a.rank) - RANKS.indexOf(b.rank);
+    });
+
+    myHand.innerHTML = sorted.map(function (c) {
+      const isValid = valid.has(c.id);
+      const invalid = myTurn && !isValid;
+      return '<div class="card ' + suitColor(c) +
+        (isValid ? ' playable' : '') +
+        (invalid ? ' invalid' : '') +
+        (selected === c.id ? ' selected' : '') +
+        '" draggable="' + isValid + '" data-id="' + c.id + '">' + cardHTML(c) + '</div>';
+    }).join('');
+
+    playBtn.hidden = !selected;
+    myCount.textContent = state.myHand.length + ' cards';
+    if (me) myPanelWrap.innerHTML = panelHTML(me);
+  }
+
+  function renderMode(me) {
+    const selecting = state.phase === 'selecting';
+    modeBox.hidden = !selecting;
+    if (!selecting) return;
+
+    const isSelector = state.selectorId === state.you;
+    modeButtons.style.display = isSelector ? 'block' : 'none';
+    modeWaiting.textContent = isSelector
+      ? 'Your points are x2 this deal.'
+      : 'Waiting for ' + nameOf(state.selectorId) + ' to choose...';
+
+    document.querySelectorAll('.modeBtn').forEach(function (btn) {
+      btn.disabled = !!(me && me.selectedModes.indexOf(btn.dataset.mode) >= 0);
+    });
+  }
+
+  function renderEnd() {
+    const show = state.phase === 'dealEnd' || state.phase === 'matchEnd';
+    endBox.hidden = !show;
+    if (!show) return;
+
+    const sorted = state.players.slice().sort(function (a, b) { return a.score - b.score; });
+
+    if (state.phase === 'matchEnd') {
+      endTitle.textContent = 'Final score';
+      endBody.innerHTML = sorted.map(function (p, i) {
+        return '<div class="scoreRow"><span>' + (i + 1) + '. <b>' + esc(p.name) + '</b>' +
+          '</span><b>' + p.score + ' pts</b></div>'; 
+      }).join('') + '<p class="hint">' + esc(sorted[0].name) + ' wins</p>'; 
+      return;
+    }
+
+    if (!state.lastDeal) {
+      endTitle.textContent = 'Round score';
+      endBody.innerHTML = '<p>Calculating...</p>';
+      return;
+    }
+
+    endTitle.textContent = modeName(state.lastDeal.mode) + ' · Round score';
+    endBody.innerHTML = '<div class="scoreGrid">' + state.players.map(function (p) {
+      const score = state.lastDeal.scores[p.clientId] || {};
+      const groups = [];
+
+      if (state.lastDeal.mode === 'DIAMONDS' || state.lastDeal.mode === 'GENERAL') {
+        groups.push(scoreGroupHTML('Diamonds', score.diamondCards, 10, true));
+      }
+      if (state.lastDeal.mode === 'KING_OF_HEARTS' || state.lastDeal.mode === 'GENERAL') {
+        groups.push(scoreGroupHTML('King of Hearts', score.kingCards, 75, false));
+      }
+      if (state.lastDeal.mode === 'QUEENS' || state.lastDeal.mode === 'GENERAL') {
+        groups.push(scoreGroupHTML('Queens', score.queenCards, 25, true));
+      }
+      if (state.lastDeal.mode === 'FINAL' || state.lastDeal.mode === 'GENERAL') {
+        groups.push(scoreGroupHTML('Final trick', score.finalCards, 100, false));
+      }
+
+      const visibleGroups = groups.filter(Boolean).join('') || '<p class="hint">No scoring cards won</p>';
+      const base = score.base || 0;
+      const mult = score.mult || 1;
+      const total = score.total || 0;
+      return '<section class="playerScoreCard' + (p.clientId === state.you ? ' me' : '') + '">' +
+        '<div class="scorePlayerName"><b>' + esc(p.name) + '</b>' +
+        (mult === 2 ? '<span class="x2">x2</span>' : '') + '</div>' + visibleGroups +
+        '<div class="scoreEquation scoreTotal">' + base + ' x ' + mult + ' = <b>+' + total + ' pts</b>' +
+        '<br><span class="hint">Match total: ' + p.score + ' pts</span></div></section>';
+    }).join('') + '</div>' +
+      (state.you === state.hostId
+        ? '<button id="nextRoundBtn" class="primary nextRoundBtn">Next round</button>'
+        : '<p class="hint">Waiting for the host to continue...</p>');
+  }
+
+  function renderInfo() {
+    if (!state) return;
+    let html = '<h3>Scores</h3>';
+
+    const sorted = state.players.slice().sort(function (a, b) { return a.score - b.score; });
+    sorted.forEach(function (p) {
+      const remaining = 5 - p.selectedModes.length;
+      html += '<div class="scoreRow"><span><b>' + esc(p.name) + '</b></span>' +
+        '<b>' + p.score + ' pts</b></div>' +
+        '<p class="hint">' + remaining + ' contract' + (remaining === 1 ? '' : 's') + ' remaining</p>';
+    });
+
+    infoBody.innerHTML = html;
+  }
+
+  function render() {
+    homeScreen.hidden = !!state;
+    lobbyScreen.hidden = !state || state.phase !== 'lobby';
+    gameScreen.hidden = !state || state.phase === 'lobby';
+
+    if (!state) {
+      lastTrickPanel.hidden = true;
+      return;
+    }
+    if (state.phase === 'lobby') {
+      renderLobby();
+      return;
+    }
+
+    const me = mePlayer();
+    dealLabel.textContent = 'Deal ' + state.dealNumber + ' · 5 contracts per player';
+    const selector = state.players.find(function (p) { return p.clientId === state.selectorId; });
+    modePill.textContent = state.activeMode
+      ? modeName(state.activeMode) + (selector ? ' - ' + selector.name + ' x2' : '')
+      : 'Contract pending';
+
+    topPlayer.innerHTML = oppHTML(byRel(2));
+    leftPlayer.innerHTML = oppHTML(byRel(1));
+    rightPlayer.innerHTML = oppHTML(byRel(3));
+
+    renderCenter();
+    renderStatus();
+    renderHand(me);
+    renderMode(me);
+    renderEnd();
+    if (!lastTrickPanel.hidden) renderLastTrick();
+
+    roomCodeLabel.textContent = 'code=' + state.code;
+
+    if (!infoPanel.hidden) renderInfo();
+  }
+
+  function getName() {
+    const name = playerName.value.trim().slice(0, 16) || 'Player';
+    playerName.value = name;
+    store.setItem('trix-name', name);
+    return name;
+  }
+
+  function playCardNow(id) {
+    if (!valid.has(id)) return;
+    const sourceEl = myHand.querySelector('[data-id="' + CSS.escape(id) + '"]');
+    pendingFly = sourceEl ? { cardId: id, rect: sourceEl.getBoundingClientRect() } : null;
+    selected = null;
+    socket.emit('playCard', { cardId: id });
+  }
+
+  function exitRoom() {
+    store.removeItem('trix-code');
+    window.location.reload();
+  }
+
+  hostBtn.addEventListener('click', function () {
+    socket.emit('createRoom', { name: getName(), clientId: clientId });
+  });
+
+  joinBtn.addEventListener('click', function () {
+    const code = joinCode.value.trim().toUpperCase();
+    if (!code) {
+      toast('Enter a room code first.');
+      return;
+    }
+    socket.emit('joinRoom', { code: code, name: getName(), clientId: clientId });
+  });
+
+  joinCode.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') joinBtn.click();
+  });
+
+  playerName.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') hostBtn.click();
+  });
+
+  copyBtn.addEventListener('click', async function () {
+    if (!state) return;
+    const roomUrl = window.location.origin + '/room?code=' + encodeURIComponent(state.code);
+    try {
+      await navigator.clipboard.writeText(roomUrl);
+    } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = roomUrl;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    toast('Room link copied: ' + state.code);
+  });
+
+  startBtn.addEventListener('click', function () {
+    socket.emit('startGame');
+  });
+
+  leaveLobbyBtn.addEventListener('click', exitRoom);
+  exitBtn.addEventListener('click', exitRoom);
+
+  lobbyPlayers.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-kick]');
+    if (btn) socket.emit('kick', { targetClientId: btn.dataset.kick });
+  });
+
+  document.querySelectorAll('.modeBtn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      socket.emit('selectMode', { mode: btn.dataset.mode });
+    });
+  });
+
+  myHand.addEventListener('click', function (e) {
+    const el = e.target.closest('.card');
+    if (!el) return;
+    if (!valid.has(el.dataset.id)) {
+      if (state && state.phase === 'playing' && state.turnId === state.you) {
+        toast(state.leadSuit ? 'You must follow ' + suitName(state.leadSuit) + ' if you have one.' : 'Wait for your turn.');
+      }
+      return;
+    }
+    selected = el.dataset.id;
+    render();
+  });
+
+  myHand.addEventListener('dblclick', function (e) {
+    const el = e.target.closest('.card');
+    if (el) playCardNow(el.dataset.id);
+  });
+
+  myHand.addEventListener('dragstart', function (e) {
+    const el = e.target.closest('.card');
+    if (!el) return;
+    if (!valid.has(el.dataset.id)) {
+      e.preventDefault();
+      return;
+    }
+    selected = el.dataset.id;
+    pendingFly = { cardId: el.dataset.id, rect: el.getBoundingClientRect() };
+    e.dataTransfer.setData('text/plain', el.dataset.id);
+    e.dataTransfer.effectAllowed = 'move';
+    el.classList.add('dragging');
+  });
+
+  myHand.addEventListener('dragend', function (e) {
+    const el = e.target.closest('.card');
+    if (el) el.classList.remove('dragging');
+  });
+
+  centerArea.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    centerArea.classList.add('dropReady');
+  });
+
+  centerArea.addEventListener('dragleave', function (e) {
+    if (!centerArea.contains(e.relatedTarget)) centerArea.classList.remove('dropReady');
+  });
+
+  centerArea.addEventListener('drop', function (e) {
+    e.preventDefault();
+    centerArea.classList.remove('dropReady');
+    const id = e.dataTransfer.getData('text/plain');
+    if (id) playCardNow(id);
+  });
+
+  playBtn.addEventListener('click', function () {
+    if (selected) playCardNow(selected);
+  });
+
+  infoBtn.addEventListener('click', function () {
+    infoPanel.hidden = !infoPanel.hidden;
+    if (!infoPanel.hidden) renderInfo();
+  });
+
+  closeInfo.addEventListener('click', function () {
+    infoPanel.hidden = true;
+  });
+
+  closeLastTrick.addEventListener('click', function () {
+    lastTrickPanel.hidden = true;
+  });
+
+  lastTrickBtn.addEventListener('click', function () {
+    renderLastTrick();
+    lastTrickPanel.hidden = !lastTrickPanel.hidden;
+  });
+
+  socket.on('state', function (s) {
+    state = s;
+    selected = null;
+    store.setItem('trix-code', s.code);
+
+    const roomUrl = '/room?code=' + encodeURIComponent(s.code);
+    if (window.location.pathname !== '/room' || window.location.search !== '?code=' + s.code) {
+      history.replaceState({ code: s.code }, '', roomUrl);
+    }
+
+    render();
+  });
+
+  socket.on('errorMsg', function (message) {
+    toast(message);
+  });
+
+  socket.on('kicked', function () {
+    store.removeItem('trix-code');
+    state = null;
+    render();
+    toast('You were kicked by the host.');
+  });
+
+  const urlParams = new URLSearchParams(window.location.search);
+  let sharedCode = (urlParams.get('code') || '').toUpperCase().slice(0, 8);
+
+  if (!sharedCode && window.location.pathname.startsWith('/room/')) {
+    sharedCode = window.location.pathname.split('/').pop().toUpperCase().slice(0, 8);
+  }
+
+  if (sharedCode) {
+    joinCode.value = sharedCode;
+    history.replaceState({ code: sharedCode }, '', '/room?code=' + encodeURIComponent(sharedCode));
+  }
+
+  const savedCode = store.getItem('trix-code');
+  if (savedCode && (!sharedCode || savedCode === sharedCode)) {
+    socket.emit('rejoin', {
+      code: savedCode,
+      clientId: clientId,
+      name: store.getItem('trix-name') || ''
+    });
+  }
+
+  endBody.addEventListener('click', function (e) {
+    const btn = e.target.closest('#nextRoundBtn');
+    if (btn) socket.emit('nextRound');
+  });
+
+  render();
+</script>
+</body>
+</html>
