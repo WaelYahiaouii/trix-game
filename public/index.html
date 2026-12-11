@@ -136,6 +136,7 @@
     background: rgba(8, 13, 12, .9);
   }
   header .logo { font-size: 20px; }
+  .mobileLabel { display: none; }
   #modePill {
     border: 1px solid #55451d;
     background: #211b0e;
@@ -499,52 +500,76 @@
   @media (max-width: 760px) {
     header {
       height: auto;
-      min-height: 86px;
+      min-height: 100px;
       padding: 8px 10px;
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      grid-template-areas: "brand mode code" "actions actions actions";
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "brand code" "mode mode" "actions actions";
       gap: 7px 9px;
     }
     header .logo { grid-area: brand; }
-    #modePill { grid-area: mode; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 6px 9px; font-size: 11px; }
+    #modePill { grid-area: mode; min-width: 0; max-width: 100%; justify-self: stretch; overflow: hidden; text-overflow: ellipsis; padding: 6px 9px; font-size: 11px; }
     #roomCodeLabel { grid-area: code; margin: 0; font-size: 10px; }
-    header > div:last-child { grid-area: actions; display: flex; gap: 6px; }
-    header > div:last-child button { flex: 1; min-height: 38px; padding: 7px 5px; font-size: 12px; }
+    header > div:last-child { grid-area: actions; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+    header > div:last-child button { min-width: 0; min-height: 38px; padding: 7px 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
+    header .mobileLabel { display: inline; }
+    header .desktopLabel { display: none; }
     #dealLabel { display: none; }
-    #table { flex: 1; margin: 7px; min-height: 275px; border-radius: 20px; box-shadow: inset 0 0 40px rgba(0,0,0,.4); }
-    .opp { width: 108px; }
-    .opp.top { top: 7px; }
-    .opp.left { left: 5px; }
-    .opp.right { right: 5px; }
+    #table { flex: 1 0 auto; margin: 7px; min-height: 340px; border-radius: 20px; box-shadow: inset 0 0 40px rgba(0,0,0,.4); }
+    .opp, .opp.left, .opp.top, .opp.right {
+      top: 7px;
+      bottom: auto;
+      width: calc((100% - 24px) / 3);
+      transform: none;
+      z-index: 4;
+      text-align: center;
+    }
+    .opp.left { left: 4px; }
+    .opp.top { left: 50%; transform: translateX(-50%); }
+    .opp.right { right: 4px; }
+    .opp .backs { display: none; }
+    .opp .count { margin-top: 3px; }
+    .opp .panel { width: 100%; min-width: 0; gap: 4px; padding: 4px 5px; }
+    .opp .panel .avatar { display: none; }
+    .opp .pinfo { min-width: 0; flex: 1; }
+    .opp .pinfo b { max-width: 100%; font-size: 10px; }
+    .opp .pinfo small { overflow: hidden; white-space: nowrap; font-size: 8px; }
+    .opp .dot { width: 7px; height: 7px; flex: 0 0 7px; }
     .backs span { width: 13px; height: 36px; margin-left: -6px; }
     .panel { gap: 6px; padding: 5px 6px; max-width: 100%; }
     .panel .avatar { width: 26px; height: 26px; font-size: 12px; }
     .pinfo b { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
     .pinfo small { font-size: 9px; }
     .count { margin-top: 4px; font-size: 8px; letter-spacing: .1em; }
-    #centerArea { width: min(230px, calc(100vw - 100px)); height: 225px; top: 53%; border-radius: 20px; }
+    #centerArea { width: min(270px, calc(100vw - 30px)); height: 210px; top: 52%; border-radius: 20px; }
     .centerCard { width: 56px; height: 82px; }
-    .centerCard.pos0 { bottom: 30px; }
-    .centerCard.pos1 { left: 42px; }
-    .centerCard.pos2 { top: 34px; }
-    .centerCard.pos3 { right: 42px; }
-    .centerCard .bigSuit { font-size: 29px; }
-    .centerCard .corner { font-size: 10px; }
+    .centerCard.pos0 { bottom: 66px; }
+    .centerCard.pos1 { left: 20px; transform: translateY(-50%) rotate(-7deg); }
+    .centerCard.pos2 { top: 38px; }
+    .centerCard.pos3 { right: 20px; transform: translateY(-50%) rotate(7deg); }
+    #trickCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); place-items: center; gap: 8px 6px; padding: 14px 6px 56px; }
+    .centerCard, .centerCard.pos0, .centerCard.pos1, .centerCard.pos2, .centerCard.pos3 { position: relative; inset: auto; width: 48px; height: 60px; transform: none; }
+    .centerCard .bigSuit { font-size: 24px; }
+    .centerCard .corner { font-size: 9px; }
     #bottomBar {
       grid-template-columns: minmax(0, 1fr) auto;
       grid-template-areas: "panel count" "controls controls";
       justify-items: stretch;
       gap: 5px 8px;
       padding: 0 10px;
+      flex: 0 0 auto;
     }
     #myPanelWrap { grid-area: panel; justify-self: start; }
     #bottomBar > div:nth-child(2) { grid-area: controls; width: 100%; }
     #myCount { grid-area: count; justify-self: end; }
     #statusText { padding: 7px 10px; font-size: 11px; }
-    #myHand { height: 112px; min-height: 112px; justify-content: flex-start; gap: 6px; padding: 8px 10px max(10px, env(safe-area-inset-bottom)); touch-action: pan-x; }
-    #myHand .card { width: 64px; height: 94px; }
-    .bigSuit { font-size: 34px; }
+    #myHand { position: relative; z-index: 5; flex: 0 0 auto; height: 104px; min-height: 104px; justify-content: flex-start; gap: 0; padding: 8px 10px max(8px, env(safe-area-inset-bottom)); overflow: hidden; background: linear-gradient(transparent, rgba(7,11,10,.98) 18%); }
+    #myHand .card { width: clamp(38px, 15vw, 54px); height: min(88px, 26vw); flex: 0 0 clamp(38px, 15vw, 54px); margin-right: calc(-1 * clamp(10px, 4vw, 14px)); }
+    #myHand .card:last-child { margin-right: 0; }
+    #myHand .card.selected { z-index: 4; transform: translateY(-10px); }
+    #myHand .corner { font-size: clamp(8px, 2.7vw, 10px); }
+    #myHand .bigSuit { font-size: clamp(21px, 8vw, 27px); }
+    @media (hover: none) { #myHand .card.playable:hover { transform: none; } }
     .scoreModal { width: min(520px, 100%); max-height: calc(100dvh - 20px); padding: 14px; }
     .scoreGrid { grid-template-columns: 1fr; gap: 8px; }
     .playerScoreCard { min-height: 0; padding: 10px; }
@@ -554,9 +579,9 @@
     header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; }
     #roomCodeLabel { font-size: 9px; }
     header > div:last-child button { font-size: 11px; }
-    .opp { width: 96px; }
+    .opp, .opp.left, .opp.top, .opp.right { width: calc((100% - 18px) / 3); }
     .pinfo b { max-width: 54px; }
-    #centerArea { width: min(210px, calc(100vw - 88px)); }
+    #centerArea { width: calc(100vw - 24px); }
   }
   @media (max-height: 520px) and (max-width: 950px) {
     header { min-height: 60px; padding: 3px 8px; gap: 3px 8px; }
@@ -579,9 +604,10 @@
     #myPanelWrap, #bottomBar > div:nth-child(2), #myCount { grid-area: auto; width: auto; }
     #myCount { justify-self: end; font-size: 10px; }
     #statusText { padding: 6px 8px; font-size: 10px; }
-    #myHand { height: 62px; min-height: 62px; gap: 4px; padding: 2px 8px; }
-    #myHand .card { width: 46px; height: 58px; }
-    #myHand .corner { font-size: 9px; }
+    #myHand { height: 74px; min-height: 74px; gap: 0; padding: 2px 8px; }
+    #myHand .card { width: clamp(34px, 14vw, 46px); height: min(58px, 22vw); flex-basis: clamp(34px, 14vw, 46px); margin-right: calc(-1 * clamp(9px, 3.8vw, 12px)); }
+    #myHand .card:last-child { margin-right: 0; }
+    #myHand .corner { font-size: 8px; }
     #myHand .bigSuit { font-size: 20px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -647,8 +673,8 @@
     <div id="modePill">Contract pending</div>
     <div id="roomCodeLabel">code=----</div>
     <div>
-      <button id="lastTrickBtn">Last trick</button>
-      <button id="infoBtn">Info &amp; history</button>
+      <button id="lastTrickBtn"><span class="desktopLabel">Last trick</span><span class="mobileLabel">Trick</span></button>
+      <button id="infoBtn"><span class="desktopLabel">Info &amp; history</span><span class="mobileLabel">Info</span></button>
       <button id="exitBtn">Exit</button>
     </div>
   </header>
