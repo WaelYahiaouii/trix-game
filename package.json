@@ -6,6 +6,7 @@
     "start": "node server.js"
   },
   "dependencies": {
+    "@vercel/speed-insights": "^2.1.1",
     "express": "^4.18.2",
     "socket.io": "^4.7.5"
   }
