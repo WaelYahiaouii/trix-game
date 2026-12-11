@@ -5,7 +5,9 @@ const { Server } = require('socket.io');
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, {
+  path: '/api/socket-io/socket.io'
+});
 const PORT = process.env.PORT || 3000;
 
 app.use(express.static(path.join(__dirname, 'public')));
@@ -517,6 +519,10 @@ io.on('connection', function (socket) {
   });
 });
 
-server.listen(PORT, '0.0.0.0', function () {
-  console.log('TRIX running at http://localhost:' + PORT);
-});
+if (require.main === module) {
+  server.listen(PORT, '0.0.0.0', function () {
+    console.log('TRIX running at http://localhost:' + PORT);
+  });
+}
+
+module.exports = server;

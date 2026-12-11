@@ -10,6 +10,7 @@
   body {
     margin: 0;
     min-height: 100vh;
+    min-height: 100dvh;
     background: #070b0a;
     color: #edf3ef;
     font-family: Arial, Helvetica, sans-serif;
@@ -120,6 +121,7 @@
 
   #gameScreen {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
   }
@@ -495,20 +497,95 @@
   @media (max-width: 760px) { .scoreGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
   @media (max-width: 760px) {
-    header { padding: 0 10px; }
+    header {
+      height: auto;
+      min-height: 86px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "brand mode code" "actions actions actions";
+      gap: 7px 9px;
+    }
+    header .logo { grid-area: brand; }
+    #modePill { grid-area: mode; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 6px 9px; font-size: 11px; }
+    #roomCodeLabel { grid-area: code; margin: 0; font-size: 10px; }
+    header > div:last-child { grid-area: actions; display: flex; gap: 6px; }
+    header > div:last-child button { flex: 1; min-height: 38px; padding: 7px 5px; font-size: 12px; }
     #dealLabel { display: none; }
-    #table { margin: 8px; min-height: 390px; }
-    .opp { width: 125px; }
+    #table { flex: 1; margin: 7px; min-height: 275px; border-radius: 20px; box-shadow: inset 0 0 40px rgba(0,0,0,.4); }
+    .opp { width: 108px; }
+    .opp.top { top: 7px; }
     .opp.left { left: 5px; }
     .opp.right { right: 5px; }
-    .backs span { width: 15px; height: 42px; margin-left: -7px; }
-    #centerArea { width: 270px; height: 275px; }
-    .centerCard { width: 68px; height: 98px; }
-    .card { width: 64px; height: 94px; }
+    .backs span { width: 13px; height: 36px; margin-left: -6px; }
+    .panel { gap: 6px; padding: 5px 6px; max-width: 100%; }
+    .panel .avatar { width: 26px; height: 26px; font-size: 12px; }
+    .pinfo b { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+    .pinfo small { font-size: 9px; }
+    .count { margin-top: 4px; font-size: 8px; letter-spacing: .1em; }
+    #centerArea { width: min(230px, calc(100vw - 100px)); height: 225px; top: 53%; border-radius: 20px; }
+    .centerCard { width: 56px; height: 82px; }
+    .centerCard.pos0 { bottom: 30px; }
+    .centerCard.pos1 { left: 42px; }
+    .centerCard.pos2 { top: 34px; }
+    .centerCard.pos3 { right: 42px; }
+    .centerCard .bigSuit { font-size: 29px; }
+    .centerCard .corner { font-size: 10px; }
+    #bottomBar {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "panel count" "controls controls";
+      justify-items: stretch;
+      gap: 5px 8px;
+      padding: 0 10px;
+    }
+    #myPanelWrap { grid-area: panel; justify-self: start; }
+    #bottomBar > div:nth-child(2) { grid-area: controls; width: 100%; }
+    #myCount { grid-area: count; justify-self: end; }
+    #statusText { padding: 7px 10px; font-size: 11px; }
+    #myHand { height: 112px; min-height: 112px; justify-content: flex-start; gap: 6px; padding: 8px 10px max(10px, env(safe-area-inset-bottom)); touch-action: pan-x; }
+    #myHand .card { width: 64px; height: 94px; }
     .bigSuit { font-size: 34px; }
-    #bottomBar { grid-template-columns: 1fr; justify-items: center; }
-    #myPanelWrap, #myCount { justify-self: center; }
-    #myHand { justify-content: flex-start; padding-bottom: 12px; }
+    .scoreModal { width: min(520px, 100%); max-height: calc(100dvh - 20px); padding: 14px; }
+    .scoreGrid { grid-template-columns: 1fr; gap: 8px; }
+    .playerScoreCard { min-height: 0; padding: 10px; }
+    #lastTrickPanel { bottom: calc(132px + env(safe-area-inset-bottom)); max-height: 45dvh; overflow-y: auto; }
+  }
+  @media (max-width: 360px) {
+    header { grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px; }
+    #roomCodeLabel { font-size: 9px; }
+    header > div:last-child button { font-size: 11px; }
+    .opp { width: 96px; }
+    .pinfo b { max-width: 54px; }
+    #centerArea { width: min(210px, calc(100vw - 88px)); }
+  }
+  @media (max-height: 520px) and (max-width: 950px) {
+    header { min-height: 60px; padding: 3px 8px; gap: 3px 8px; }
+    header > div:last-child button { min-height: 30px; }
+    #table { min-height: 120px; margin: 5px; }
+    #centerArea { width: min(185px, calc(100vw - 90px)); height: 132px; }
+    .centerCard { width: 46px; height: 66px; }
+    .centerCard.pos0 { bottom: 20px; }
+    .centerCard.pos1 { left: 34px; }
+    .centerCard.pos2 { top: 24px; }
+    .centerCard.pos3 { right: 34px; }
+    .centerCard .bigSuit { font-size: 23px; }
+    .centerCard .corner { font-size: 8px; }
+    #bottomBar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: none;
+      gap: 6px;
+      padding: 0 8px;
+    }
+    #myPanelWrap, #bottomBar > div:nth-child(2), #myCount { grid-area: auto; width: auto; }
+    #myCount { justify-self: end; font-size: 10px; }
+    #statusText { padding: 6px 8px; font-size: 10px; }
+    #myHand { height: 62px; min-height: 62px; gap: 4px; padding: 2px 8px; }
+    #myHand .card { width: 46px; height: 58px; }
+    #myHand .corner { font-size: 9px; }
+    #myHand .bigSuit { font-size: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
   }
   .nextRoundBtn { width: 100%; margin-top: 16px; }
 
@@ -539,7 +616,7 @@
 <section id="homeScreen" class="screen">
   <div class="homeCard">
     <div class="logo">TRIX</div>
-    <p class="subtitle">A strategic trick-taking card game for 4 players. Finish with the lowest score.</p>
+    <p class="subtitle">Ya3melha lghir, yebneha Wael</p>
     <label class="fieldLabel" for="playerName">Username</label>
     <input id="playerName" maxlength="16" placeholder="Enter your name">
     <button id="hostBtn" class="primary wide">HOST A ROOM</button>
@@ -634,9 +711,16 @@
   <div id="infoBody"></div>
 </aside>
 
-<script src="/socket.io/socket.io.js"></script>
+<script src="/api/socket-io/socket.io/socket.io.js"></script>
 <script>
-  const socket = io();
+  const socket = io({
+    path: '/api/socket-io/socket.io',
+    transports: ['websocket'],
+    reconnection: true,
+    reconnectionDelay: 1000,
+    reconnectionDelayMax: 5000,
+    timeout: 10000
+  });
   const store = window.sessionStorage;
 
   function byId(id) { return document.getElementById(id); }
@@ -740,6 +824,10 @@
 
   function suitColor(card) {
     return card.suit === 'H' || card.suit === 'D' ? 'red' : 'black';
+  }
+
+  function motionAllowed() {
+    return !window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
   function cardHTML(card) {
@@ -855,7 +943,7 @@
   }
 
   function animateCardFromSource(cardEl, sourceRect) {
-    if (!sourceRect || typeof cardEl.animate !== 'function') return;
+    if (!motionAllowed() || !sourceRect || typeof cardEl.animate !== 'function') return;
     const target = cardEl.getBoundingClientRect();
     const dx = sourceRect.left + sourceRect.width / 2 - (target.left + target.width / 2);
     const dy = sourceRect.top + sourceRect.height / 2 - (target.top + target.height / 2);
@@ -870,7 +958,7 @@
   }
 
   function collectTrick() {
-    if (!state.lastTrick || typeof Element.prototype.animate !== 'function') return;
+    if (!motionAllowed() || !state.lastTrick || typeof Element.prototype.animate !== 'function') return;
     const panel = winnerPanel(state.lastTrick.winnerId);
     if (!panel) return;
     const target = panel.getBoundingClientRect();
@@ -1283,6 +1371,17 @@
     render();
   });
 
+  socket.on('connect', function () {
+    const savedCode = store.getItem('trix-code');
+    if (savedCode && (!sharedCode || savedCode === sharedCode)) {
+      socket.emit('rejoin', {
+        code: savedCode,
+        clientId: clientId,
+        name: store.getItem('trix-name') || ''
+      });
+    }
+  });
+
   socket.on('errorMsg', function (message) {
     toast(message);
   });
@@ -1304,15 +1403,6 @@
   if (sharedCode) {
     joinCode.value = sharedCode;
     history.replaceState({ code: sharedCode }, '', '/room?code=' + encodeURIComponent(sharedCode));
-  }
-
-  const savedCode = store.getItem('trix-code');
-  if (savedCode && (!sharedCode || savedCode === sharedCode)) {
-    socket.emit('rejoin', {
-      code: savedCode,
-      clientId: clientId,
-      name: store.getItem('trix-name') || ''
-    });
   }
 
   endBody.addEventListener('click', function (e) {

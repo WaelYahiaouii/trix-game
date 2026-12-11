@@ -17,6 +17,12 @@ Browser multiplayer card game for 4 players.
 
 For phones or tablets on the same Wi-Fi, find your PC IP address with ipconfig and open http://YOUR-PC-IP:3000 on the device. Allow Node.js through the Windows firewall if prompted.
 
+## Deploy on Vercel
+
+- The Socket.IO endpoint runs as `api/socket-io.js` and uses WebSocket transport at `/api/socket-io/socket.io`.
+- Enable Fluid Compute / WebSockets for the Vercel project. Vercel closes WebSocket connections when the function reaches its maximum duration; the client reconnects and rejoins automatically.
+- Game rooms are currently held in process memory. Vercel can place different players on different function instances, so reliable multiplayer across instances requires shared room state and pub/sub (for example Redis). For a small test, a single instance may work, but in-memory rooms are not durable.
+
 ## Rules implemented
 
 - 32 cards, 8 cards per player.

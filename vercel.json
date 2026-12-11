@@ -1,0 +1,11 @@
+{
+  "functions": {
+    "api/socket-io.js": {
+      "maxDuration": 300
+    }
+  },
+  "rewrites": [
+    { "source": "/room", "destination": "/" },
+    { "source": "/room/:code", "destination": "/" }
+  ]
+}
